@@ -1,0 +1,5 @@
+{
+  "name": "claude-env-guard",
+  "owner": { "name": "DJdeGoede" },
+  "plugins": [{ "name": "env-guard", "source": "./" }]
+}
