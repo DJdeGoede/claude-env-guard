@@ -1,5 +1,6 @@
 {
   "name": "env-guard",
   "version": "0.1.0",
-  "description": "Stops Claude from reading, editing or committing .env files; .env.example stays allowed"
+  "description": "Stops Claude from reading, editing or committing .env files; .env.example stays allowed",
+  "license": "MIT"
 }
