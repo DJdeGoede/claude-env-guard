@@ -1,14 +1,45 @@
 import { expect, test } from 'claude-code/testing'
 
-import { findBashLeak, isSecretEnv } from '../hooks/register'
+import { findBashLeak, isSecretFile } from '../hooks/register'
 
 test('secret env files are recognised, templates are not', () => {
   for (const p of ['.env', '/repo/.env', '.env.local', '.env.production', 'prod.env', '".env"']) {
-    expect(isSecretEnv(p)).toBe(true)
+    expect(isSecretFile(p)).toBe(true)
   }
   for (const p of ['.env.example', '.env.sample', '.env.template', 'src/env.py', '.envrc', '.venv', 'environment.yml']) {
-    expect(isSecretEnv(p)).toBe(false)
+    expect(isSecretFile(p)).toBe(false)
   }
+})
+
+test('other secret files are recognised, look-alikes are not', () => {
+  for (const p of [
+    'credentials.json',
+    '/repo/credentials.json',
+    '~/.claude/.credentials.json',
+    'token.json',
+    '/home/u/.local/share/jupyter/notebook_secret',
+  ]) {
+    expect(isSecretFile(p)).toBe(true)
+  }
+  for (const p of ['credentials.json.example', 'credentials.py', 'tokens.json', 'token.py', 'notebook_secret.md']) {
+    expect(isSecretFile(p)).toBe(false)
+  }
+})
+
+test('bash commands that print or stage other secret files are caught, harmless ones pass', () => {
+  for (const cmd of ['cat credentials.json', 'cat ~/.claude/.credentials.json', 'git add token.json', 'jq . token.json']) {
+    expect(findBashLeak(cmd)).toBeDefined()
+  }
+  for (const cmd of ['ls -la credentials.json token.json', 'git rm --cached token.json', 'test -f ~/.claude/.credentials.json']) {
+    expect(findBashLeak(cmd)).toBeUndefined()
+  }
+})
+
+test('Read on token.json is denied', async ($, on) => {
+  on('tool.call', () => ({ result: {} }))
+  on('ui.toast', () => ({ value: undefined }))
+  const denied = await $.tool.call({ tool: 'Read', file_path: '/repo/token.json' })
+  expect(denied.deny).toContain('token.json')
 })
 
 test('bash commands that print or stage .env are caught', () => {

@@ -1,12 +1,13 @@
 # env-guard
 
-A Claude Code mod that keeps Claude away from your secrets. It stops Claude from reading, editing or committing `.env` files, while template files such as `.env.example` stay fully usable.
+A Claude Code mod that keeps Claude away from your secrets. It stops Claude from reading, editing or committing `.env` files and other secret files (`credentials.json`, `token.json` and the like), while template files such as `.env.example` stay fully usable.
 
 ## What it blocks
 
 - The Read, Edit and Write tools on `.env`, `.env.local`, `.env.production`, `prod.env` and similar files
-- Bash commands that would print or stage one: `cat .env`, `grep KEY .env`, `source .env && …`, `git add .env`
-- Any `git commit` (including `git commit -a`) while a `.env` file is staged, which also catches one swept in by `git add .`
+- The same for these files, wherever they are: `credentials.json` and `token.json` (Google OAuth), `.credentials.json` (Claude Code's login) and `notebook_secret` (Jupyter)
+- Bash commands that would print or stage one: `cat .env`, `grep KEY .env`, `source .env && …`, `git add .env`, `cat token.json`
+- Any `git commit` (including `git commit -a`) while one of these files is staged, which also catches one swept in by `git add .`
 
 When it blocks a call it shows a toast and tells Claude to use `.env.example`, or to ask you to make the change in `.env` yourself.
 

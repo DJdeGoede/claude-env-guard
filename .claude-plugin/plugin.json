@@ -1,6 +1,6 @@
 {
   "name": "env-guard",
-  "version": "0.1.0",
-  "description": "Stops Claude from reading, editing or committing .env files; .env.example stays allowed",
+  "version": "0.2.0",
+  "description": "Stops Claude from reading, editing or committing .env files and other secret files (credentials.json, token.json); .env.example stays allowed",
   "license": "MIT"
 }
